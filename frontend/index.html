@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enterprise AI Research Agent — MODUS Build Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f1a;
+    --panel: #121a2b;
+    --panel-2: #0e1522;
+    --border: #223049;
+    --text: #e7ecf6;
+    --text-dim: #8695b3;
+    --text-faint: #56637f;
+    --signal: #4fd6c4;
+    --signal-dim: #1f4a44;
+    --amber: #f2b84b;
+    --danger: #f2726d;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 48px 20px 80px;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+    background-attachment: fixed;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse 900px 500px at 50% -10%, rgba(79,214,196,0.08), transparent 60%);
+    pointer-events: none;
+  }
+
+  .wrap { max-width: 880px; margin: 0 auto; position: relative; }
+
+  /* ---------- Header ---------- */
+  .eyebrow {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    color: var(--signal);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 7px; height: 7px;
+    background: var(--signal);
+    border-radius: 50%;
+    box-shadow: 0 0 8px 1px var(--signal);
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    line-height: 1.15;
+    margin: 0 0 10px;
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.98rem;
+    line-height: 1.6;
+    max-width: 60ch;
+    margin: 0 0 20px;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-bottom: 8px;
+  }
+  .chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    padding: 5px 11px;
+    border-radius: 100px;
+    letter-spacing: 0.02em;
+  }
+
+  .candidate-line {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-faint);
+    margin: 22px 0 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .candidate-line b { color: var(--text-dim); font-weight: 500; }
+
+  /* ---------- Panels ---------- */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+  }
+
+  .step-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .step-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    font-size: 1.05rem;
+    margin: 0 0 16px;
+  }
+
+  input[type=text], input[type=file] {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 13px;
+    border-radius: 7px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    margin-bottom: 12px;
+  }
+  input[type=text]::placeholder { color: var(--text-faint); }
+  input[type=text]:focus, input[type=file]:focus {
+    outline: none;
+    border-color: var(--signal);
+    box-shadow: 0 0 0 3px rgba(79,214,196,0.15);
+  }
+  input[type=file] { color: var(--text-dim); font-size: 0.82rem; padding: 9px 13px; }
+
+  button {
+    background: var(--signal);
+    color: #06201c;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 7px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+  }
+  button:hover { filter: brightness(1.08); }
+  button:active { filter: brightness(0.95); }
+  button:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  .status-line {
+    margin-top: 12px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+  }
+  .status-ok { color: var(--signal); }
+  .status-err { color: var(--danger); }
+
+  /* ---------- Answer console ---------- */
+  .console {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: none;
+  }
+  .console.show { display: block; }
+
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .console-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  .status-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 100px;
+    border: 1px solid;
+  }
+  .pill-grounded { color: var(--signal); border-color: var(--signal-dim); background: rgba(79,214,196,0.08); }
+  .pill-uncertain { color: var(--amber); border-color: rgba(242,184,75,0.35); background: rgba(242,184,75,0.08); }
+
+  /* grounding meter — the signature element */
+  .meter-block { margin-bottom: 20px; }
+  .meter-labels {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .meter-value { color: var(--text-dim); }
+  .meter-track {
+    position: relative;
+    height: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--signal-dim), var(--signal));
+    border-radius: 4px 0 0 4px;
+    transition: width 0.6s cubic-bezier(.2,.8,.2,1);
+  }
+  .meter-ticks {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .meter-ticks span {
+    width: 1px; height: 4px; background: var(--border);
+  }
+
+  .answer-text {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 14px;
+    white-space: pre-wrap;
+  }
+
+  .reasoning-note {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    color: var(--text-faint);
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+
+  .warning-row {
+    font-size: 0.82rem;
+    color: var(--amber);
+    background: rgba(242,184,75,0.08);
+    border: 1px solid rgba(242,184,75,0.25);
+    border-radius: 6px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+  }
+
+  /* citation ledger */
+  .ledger {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+  .ledger-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .cite-row {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--panel-2);
+  }
+  .cite-row:last-child { border-bottom: none; }
+  .cite-score {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--signal);
+    padding-top: 1px;
+  }
+  .cite-body { min-width: 0; }
+  .cite-file {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    margin-bottom: 3px;
+    font-weight: 500;
+  }
+  .cite-snippet {
+    font-size: 0.82rem;
+    color: var(--text-faint);
+    line-height: 1.5;
+  }
+
+  ::selection { background: var(--signal-dim); color: var(--text); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="eyebrow">MODUS Enterprise AI Build Challenge</div>
+  <h1>Enterprise AI Research Agent</h1>
+  <p class="subtitle">
+    A retrieval-grounded research agent for enterprise knowledge. Every
+    answer is traced back to the source passages that produced it —
+    nothing is generated without evidence.
+  </p>
+  <div class="meta-row">
+    <span class="chip">FastAPI</span>
+    <span class="chip">Qdrant</span>
+    <span class="chip">Groq · Llama 3.3</span>
+    <span class="chip">RAG</span>
+    <span class="chip">Source-cited</span>
+  </div>
+
+  <div class="candidate-line">
+    Submitted by <b>[Your Name]</b> — Assignment: Enterprise AI Research Agent
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="step-label">Step 01</div>
+      <div class="step-title">Ingest a document</div>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md" />
+      <button onclick="ingest()">Ingest document</button>
+      <div id="ingestResult" class="status-line"></div>
+    </div>
+
+    <div class="card">
+      <div class="step-label">Step 02</div>
+      <div class="step-title">Ask a question</div>
+      <input type="text" id="queryInput" placeholder="e.g. What is the leave policy?" />
+      <button onclick="ask()">Ask agent</button>
+    </div>
+  </div>
+
+  <div class="console" id="consoleBox">
+    <div class="console-head">
+      <span class="console-label">Answer console</span>
+      <span id="statusPill"></span>
+    </div>
+
+    <div class="meter-block">
+      <div class="meter-labels">
+        <span>Grounding confidence</span>
+        <span class="meter-value" id="meterValue">0%</span>
+      </div>
+      <div class="meter-track"><div class="meter-fill" id="meterFill" style="width:0%"></div></div>
+      <div class="meter-ticks"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="answer-text" id="answerText"></div>
+    <div class="reasoning-note" id="reasoningNote"></div>
+    <div id="warningsBox"></div>
+
+    <div class="ledger" id="ledgerBox" style="display:none">
+      <div class="ledger-label">Citation ledger</div>
+      <div id="ledgerRows"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API_KEY = "dev-local-key";
+
+async function ingest() {
+  const fileInput = document.getElementById("fileInput");
+  const statusEl = document.getElementById("ingestResult");
+  if (!fileInput.files.length) { statusEl.innerHTML = '<span class="status-err">Choose a file first</span>'; return; }
+
+  statusEl.innerHTML = "Indexing…";
+  const form = new FormData();
+  form.append("file", fileInput.files[0]);
+  const res = await fetch("/api/v1/ingest", {
+    method: "POST",
+    headers: { "x-api-key": API_KEY },
+    body: form
+  });
+  const data = await res.json();
+  statusEl.innerHTML = res.ok
+    ? `<span class="status-ok">✓ Indexed ${data.chunks_indexed} chunks</span> — ${data.filename}`
+    : `<span class="status-err">✕ ${data.detail}</span>`;
+}
+
+async function ask() {
+  const query = document.getElementById("queryInput").value;
+  if (!query) return;
+
+  const box = document.getElementById("consoleBox");
+  box.classList.add("show");
+
+  const res = await fetch("/api/v1/query", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-api-key": API_KEY },
+    body: JSON.stringify({ query })
+  });
+  const data = await res.json();
+
+  if (!res.ok) {
+    document.getElementById("answerText").innerHTML = `<span class="status-err">✕ ${data.detail}</span>`;
+    document.getElementById("reasoningNote").innerHTML = "";
+    document.getElementById("statusPill").innerHTML = "";
+    document.getElementById("warningsBox").innerHTML = "";
+    document.getElementById("ledgerBox").style.display = "none";
+    return;
+  }
+
+  // status pill
+  const pillClass = data.grounded ? "pill-grounded" : "pill-uncertain";
+  const pillText = data.grounded ? "Grounded" : "Uncertain";
+  document.getElementById("statusPill").innerHTML =
+    `<span class="status-pill ${pillClass}">${pillText}</span>`;
+
+  // grounding meter — driven by the average relevance score of returned sources
+  const avgScore = data.sources.length
+    ? data.sources.reduce((sum, s) => sum + s.score, 0) / data.sources.length
+    : 0;
+  const pct = Math.round(Math.min(avgScore, 1) * 100);
+  document.getElementById("meterValue").textContent = pct + "%";
+  document.getElementById("meterFill").style.width = pct + "%";
+
+  // answer + reasoning
+  document.getElementById("answerText").textContent = data.answer;
+  document.getElementById("reasoningNote").textContent = data.reasoning_summary;
+
+  // warnings
+  const warningsBox = document.getElementById("warningsBox");
+  warningsBox.innerHTML = "";
+  (data.warnings || []).forEach(w => {
+    warningsBox.innerHTML += `<div class="warning-row">⚠ ${w}</div>`;
+  });
+
+  // citation ledger
+  const ledgerBox = document.getElementById("ledgerBox");
+  const ledgerRows = document.getElementById("ledgerRows");
+  if (data.sources.length) {
+    ledgerBox.style.display = "block";
+    ledgerRows.innerHTML = data.sources.map(s => `
+      <div class="cite-row">
+        <div class="cite-score">${s.score.toFixed(2)}</div>
+        <div class="cite-body">
+          <div class="cite-file">${s.filename}</div>
+          <div class="cite-snippet">${s.snippet}…</div>
+        </div>
+      </div>
+    `).join("");
+  } else {
+    ledgerBox.style.display = "none";
+  }
+}
+
+document.getElementById("queryInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") ask();
+});
+</script>
+</body>
+</html>

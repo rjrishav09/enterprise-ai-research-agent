@@ -1,0 +1,16 @@
+Enterprise Deployment Policy
+
+All production deployments must go through the CI/CD pipeline and pass automated tests before release.
+Services are containerized using Docker and orchestrated via Kubernetes in the production environment.
+Secrets and API keys must never be committed to source control; they are managed through a secure vault
+and injected as environment variables at runtime.
+
+Rollbacks must be possible within five minutes of a failed deployment being detected. Every service
+exposes a health check endpoint that the orchestrator uses to determine readiness and liveness.
+
+Monitoring is mandatory for all production services. Teams must configure latency, error rate, and
+throughput dashboards, plus alerting thresholds, before a service is considered production-ready.
+
+New AI-powered services additionally require a defined fallback behavior if an external model API
+becomes unavailable, and must log retrieval relevance and hallucination-rate metrics for ongoing
+quality monitoring.
